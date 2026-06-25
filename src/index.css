@@ -1,0 +1,12 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; background: #fff; color: #171717; font-size: 15px; -webkit-font-smoothing: antialiased; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+input, select, textarea { font-family: Arial, 'Helvetica Neue', Helvetica, sans-serif; font-size: 14px; color: #171717; border: 1px solid #e5e5e5; border-radius: 5px; padding: 9px 12px; background: #fff; outline: none; width: 100%; transition: border-color .15s, box-shadow .15s; }
+input:focus, select:focus, textarea:focus { border-color: #007c31; box-shadow: 0 0 0 2px rgba(0,124,49,.05); }
+textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; }
+table { width: 100%; border-collapse: collapse; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 3px; }

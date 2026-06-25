@@ -1,16 +1,21 @@
-# Leveranciers Marketing Planner
+# Inzet Marketingmiddelen
 
-**Technische Unie** — RFC 909 · Fase 1
+**Technische Unie** — RFC 909 · **Fase 1 (interne app)**
 
-Interne webapplicatie voor het beheren van marketingmiddelen, leveranciersplanners en capaciteitsplanning. Gebouwd met React en Supabase (PostgreSQL).
+Interne webapplicatie voor Inkoop & Marketing om marketingmiddelen, leveranciersplanners en capaciteit te beheren. Gebouwd met **React + Vite + Supabase** (PostgreSQL / Dataverse-equivalent).
 
 ![Status](https://img.shields.io/badge/status-prototype-orange) ![Fase](https://img.shields.io/badge/fase-1-green)
+
+> Dit is de **interne** app uit de architectuur (Fase 1). De externe leverancierskant
+> (Fase 2) is een apart pakket: **Leveranciers Marketingportaal** (Power Pages),
+> in de repo `leveranciersmarketingportaal`. Beide delen dezelfde Dataverse/Supabase
+> database.
 
 ---
 
 ## Wat doet deze applicatie?
 
-De Marketing Planner vervangt het huidige Excel-gedreven proces voor het beheren van marketingmiddelen bij Technische Unie. Het systeem ondersteunt twee rollen:
+De Inzet Marketingmiddelen-app vervangt het Excel-gedreven proces voor het beheren van marketingmiddelen bij Technische Unie. Het systeem ondersteunt twee rollen:
 
 | Rol | Rechten |
 |-----|---------|
@@ -19,83 +24,95 @@ De Marketing Planner vervangt het huidige Excel-gedreven proces voor het beheren
 
 ### Functionaliteit (4 Epics)
 
-**Epic 1 — Marketingmiddelen beheer**
+**Epic 1 — Marketingmiddelen beheer** (`src/pages/MiddelenPage.jsx`)
 - Aanmaken, bewerken en verwijderen van marketingmiddelen
 - Capaciteitsbeheer per periode met automatische reserveringslogica
 - Overzicht met filters op rubriek, segment, campagnetype en beschikbaarheid
 
-**Epic 2 — Leveranciersgegevens**
+**Epic 2 — Leveranciersgegevens** (`src/pages/LeveranciersPage.jsx`)
 - Read-only overzicht van leveranciers (SAP-synchronisatie)
 - Zoeken op bedrijfsnaam of leveranciernummer
 
-**Epic 3 — Leveranciers Marketing Planner**
+**Epic 3 — Leveranciers Marketing Planner** (`src/pages/PlannersPage.jsx`)
 - Planners aanmaken per leverancier met statusworkflow (Concept → Actief → Afgerond/Geannuleerd)
 - Marketingmiddelen selecteren met capaciteitsindicatie en waarschuwing bij vol
 - Planning, voortgang en status per gekoppeld middel
 - Cascade-annulering met automatisch vrijgeven van reserveringen
 
-**Epic 4 — Overzicht en rapportage**
+**Epic 4 — Overzicht en rapportage** (`src/pages/PlannersPage.jsx`)
 - Overzicht van alle planners met filters
 - CSV-export van plannergegevens
+
+---
+
+## Projectstructuur
+
+```
+inzetmarketingmiddelen/
+├── index.html                 → Vite entrypoint
+├── package.json               → React 18 + Vite + @supabase/supabase-js
+├── vite.config.js             → dev server op poort 3001
+└── src/
+    ├── main.jsx               → React root
+    ├── App.jsx                → Layout, navigatie, rol-toggle
+    ├── supabase.js            → Supabase client (env-based)
+    ├── db.js                  → Lichtgewicht REST helper (get/post/patch/del)
+    ├── data.js                → Migratie-/seeddata uit brondata-Excels
+    ├── helpers.js             → Formatters en utilities
+    ├── index.css              → Globale styling
+    ├── components/            → Herbruikbare UI (Badge, Btn, Card, modals, dropdowns)
+    └── pages/
+        ├── MiddelenPage.jsx       → Epic 1
+        ├── LeveranciersPage.jsx   → Epic 2
+        └── PlannersPage.jsx       → Epic 3 + 4
+```
 
 ---
 
 ## Snel starten
 
 ### Vereisten
-
-- Een [Supabase](https://supabase.com) project (gratis tier is voldoende)
-- Een webbrowser
+- [Node.js](https://nodejs.org) 18+
+- Een [Supabase](https://supabase.com) project (of Dataverse-equivalent)
 
 ### 1. Database opzetten
+Maak in Supabase (SQL Editor) de tabellen aan zoals beschreven onder
+[Database schema](#database-schema) en vul de catalogus met de seeddata uit
+`src/data.js` (afgeleid uit `Tarieven_tab.xlsx` + `Timing_Inzet_Marketingmiddelen.xlsx`).
 
-Open je Supabase project → **SQL Editor** → voer de scripts uit in deze volgorde:
+### 2. Environment variables
+Maak een bestand `.env.local` aan in de projectroot:
 
 ```
-1. supabase_schema.sql          → Tabellen, constraints, triggers, RLS
-2. seed_marketingmiddelen.sql   → 56 marketingmiddelen + 148 capaciteitsperiodes
-```
-
-> **Let op:** het seed script past ook de UNIQUE constraint aan van `(pakketnaam, rubriek)` naar `(pakketnaam, rubriek, formaat)` omdat meerdere formaten per pakket bestaan.
-
-### 2. Supabase credentials instellen
-
-Open `index.html` en pas de volgende regels aan (regel ~6-7 in het `<script>` blok):
-
-```javascript
-const SB_URL = "https://jouw-project.supabase.co";
-const SB_KEY = "jouw-anon-key-hier";
+VITE_SUPABASE_URL=https://<jouw-project>.supabase.co
+VITE_SUPABASE_ANON_KEY=<jouw-anon-key>
 ```
 
 Je vindt deze in Supabase → **Settings** → **API**.
 
-### 3. Deployen
+### 3. Lokaal draaien
 
-**Optie A — GitHub Pages (aanbevolen voor demo)**
-1. Maak een repo aan en push `index.html`
-2. Ga naar Settings → Pages → Source: `main` branch, `/ (root)`
-3. Je app is live op `https://gebruiker.github.io/repo-naam/`
+```bash
+npm install
+npm run dev        # start op http://localhost:3001
+```
 
-**Optie B — Lokaal openen**
-Open `index.html` direct in een browser. Werkt out of the box.
+### 4. Bouwen / deployen
 
-**Optie C — Elke statische hosting**
-Upload `index.html` naar Vercel, Netlify, Azure Static Web Apps, of een interne webserver.
+```bash
+npm run build      # output in dist/
+npm run preview    # preview de productiebuild
+```
+
+Deploybaar op Vercel, Netlify, Azure Static Web Apps of een interne webserver.
+In de doelarchitectuur draait deze app als **Power Apps Code App** (React/Vite)
+binnen het Power Platform.
 
 ---
 
-## Bestandsoverzicht
-
-```
-├── index.html                      → Volledige applicatie (single-file, ~45KB)
-├── supabase_schema.sql             → Database schema + triggers + RLS policies
-├── seed_marketingmiddelen.sql      → Marketingmiddelen en capaciteit uit brondata
-└── README.md
-```
-
 ## Database schema
 
-5 tabellen in PostgreSQL (Supabase/Dataverse-equivalent):
+5 tabellen in PostgreSQL (Supabase / Dataverse-equivalent):
 
 ```
 leverancier                          ← SAP sync, read-only
@@ -107,8 +124,6 @@ marketingmiddel                      ← Catalogus beheerd door marketing
   └── planner_marketingmiddel        ← (ook FK hierheen)
 ```
 
-### Relaties
-
 | Van | Type | Naar |
 |-----|------|------|
 | `leverancier` | 1:N | `leveranciers_marketing_planner` |
@@ -116,20 +131,21 @@ marketingmiddel                      ← Catalogus beheerd door marketing
 | `leveranciers_marketing_planner` | 1:N | `planner_marketingmiddel` |
 | `marketingmiddel` | 1:N | `planner_marketingmiddel` |
 
+De tabellen `marketingmiddel`, `leverancier` en `leveranciers_marketing_planner`
+worden **gedeeld** met het Leveranciers Marketingportaal (Fase 2).
+
 ---
 
 ## Data-bronnen
 
-De seed data is afgeleid uit twee interne Excel-bestanden:
+De seed data (`src/data.js`) is afgeleid uit twee interne Excel-bestanden:
 
 | Bron | Tabel | Records | Mapping |
 |------|-------|---------|---------|
-| `Tarieven_tab.xlsx` | `marketingmiddel` | 56 | Kolom A→rubriek, B→pakketnaam, C→formaat, E→tarief, F→type_campagne, G→segment |
-| `Timing_Inzet_Marketingmiddelen.xlsx` | `marketingmiddel_capaciteit` | 148 | Kolom A→middel (match op pakketnaam), maand→periode, publicatiedatum→start |
+| `Tarieven_tab.xlsx` | `marketingmiddel` | 56 | A→rubriek, B→pakketnaam, C→formaat, E→tarief, F→type_campagne, G→segment |
+| `Timing_Inzet_Marketingmiddelen.xlsx` | `marketingmiddel_capaciteit` | 148 | A→middel (match op pakketnaam), maand→periode, publicatiedatum→start |
 
-**Niet opgenomen:**
-- spaarTUmee E/W-installateur (tarief: "Nog te bevestigen")
-- Werkbus (ontbreekt in Tarieven)
+**Niet opgenomen:** spaarTUmee E/W-installateur (tarief "Nog te bevestigen") en Werkbus (ontbreekt in Tarieven).
 
 ---
 
@@ -137,54 +153,29 @@ De seed data is afgeleid uit twee interne Excel-bestanden:
 
 | Onderdeel | Technologie |
 |-----------|-------------|
-| Frontend | React 18 (CDN) + Babel standalone |
+| Frontend | React 18 + Vite |
 | Styling | Inline styles + CSS custom properties |
-| Typografie | DM Sans + JetBrains Mono (Google Fonts) |
-| Backend | Supabase (PostgreSQL + REST API) |
-| Auth | Niet geïmplementeerd (rol-toggle in UI) |
-| Hosting | Statisch (enkele HTML file) |
+| Backend | Supabase (PostgreSQL + REST API) / Dataverse |
+| Auth | Microsoft Entra ID (doelarchitectuur); rol-toggle in huidige prototype |
+| Hosting | Statische build / Power Apps Code App |
 
 ### Beperkingen huidige versie
-
-- **Geen authenticatie** — rolwisseling is een UI toggle, niet afgedwongen
-- **Babel-in-browser** — JSX wordt client-side getranspiled (~200ms overhead)
-- **Supabase credentials in code** — voor productie verplaatsen naar environment variables
-- **Geen offline support** — vereist actieve Supabase connectie
-- **Capaciteitslogica client-side** — reserveringen worden via de UI bijgewerkt, niet via database triggers
-
----
-
-## Doorontwikkeling
-
-### Aanbevolen migratiestappen richting productie
-
-1. **Vite + React project** — migreer van single HTML naar project-structuur:
-   ```
-   src/
-     lib/supabase.js
-     components/ui/        → Badge, Btn, Card, Modal, etc.
-     pages/
-       MiddelenPage.jsx    → Epic 1
-       PlannersPage.jsx    → Epic 3+4
-       LeveranciersPage.jsx → Epic 2
-     App.jsx
-   ```
-
-2. **Supabase Auth** — implementeer login met gescheiden rechten per rol via Supabase Row Level Security
-
-3. **Server-side capaciteitslogica** — verplaats reserveringsupdates naar PostgreSQL triggers of Supabase Edge Functions
-
-4. **SAP integratie** — koppel leverancierstabel aan SAP via Power Automate of een ETL-pipeline
-
-5. **Dynamics 365 integratie** — afstemming met RFC 1026 (Customer Insights) zodra het fundament staat
+- **Auth nog niet afgedwongen** — rolwisseling is een UI-toggle (Entra ID volgt)
+- **Supabase credentials via env** — niet in code; gebruik `.env.local`
+- **Capaciteitslogica deels client-side** — verplaats reserveringen op termijn naar DB-triggers/Edge Functions
 
 ---
 
 ## Context
 
-Dit project valt onder **RFC 909 — Vervanging Inzet Marketingmiddelen**, een strategisch initiatief van Technische Unie dat zich richt op het digitaliseren van marketingmiddelenprocessen. Het is inhoudelijk geaccordeerd door het IMO (begin 2025) en wordt gepositioneerd als logisch vervolg op de Dynamics 365 Customer Insights implementatie (RFC 1026).
+Dit project valt onder **RFC 909 — Vervanging Inzet Marketingmiddelen** van Technische Unie,
+gericht op het digitaliseren van marketingmiddelenprocessen. Inhoudelijk geaccordeerd door het
+IMO (begin 2025) en gepositioneerd als vervolg op Dynamics 365 Customer Insights (RFC 1026).
 
-Zie het [Functioneel Ontwerp](./docs/) voor de volledige specificatie inclusief user stories en acceptatiecriteria.
+| Fase | Onderdeel | Repo |
+|------|-----------|------|
+| **Fase 1** | Inzet Marketingmiddelen (intern) | **deze repo** |
+| Fase 2 | Leveranciers Marketingportaal (extern, Power Pages) | `leveranciersmarketingportaal` |
 
 ---
 
